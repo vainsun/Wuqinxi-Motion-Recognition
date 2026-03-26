@@ -1,0 +1,70 @@
+import os
+import cv2
+
+# Paths to the videos for each Qigong animal pose
+VIDEO_PATHS = [
+    'D:/AI-4-Media-Project-Xuyang-Zhang/five-animals/1 tiger.mp4',  # 虎
+    'D:/AI-4-Media-Project-Xuyang-Zhang/five-animals/2 deer.mp4',   # 鹿
+    'D:/AI-4-Media-Project-Xuyang-Zhang/five-animals/3 bear.mp4',   # 熊
+    'D:/AI-4-Media-Project-Xuyang-Zhang/five-animals/4 monkey.mp4', # 猿
+    'D:/AI-4-Media-Project-Xuyang-Zhang/five-animals/5 bird.mp4'    # 鸟
+]
+
+# Directory to save the collected images
+IMG_DIR = 'class-datasets/five-animals-qigong-dataset'
+# Number of classes (different Qigong exercises)
+NUM_OF_CLASSES = 5  # Five animals
+
+# Number of frames to capture per class (pose)
+NUM_OF_FRAMES = 100
+
+# Ensure the main directory exists
+if not os.path.exists(IMG_DIR):
+    os.makedirs(IMG_DIR)
+
+# Loop through each video path
+for i in range(NUM_OF_CLASSES):
+    # Open the corresponding video file
+    cap = cv2.VideoCapture(VIDEO_PATHS[i])
+
+    # Check if the video file opened successfully
+    if not cap.isOpened():
+        print(f"Error: Could not open video file for class {i+1}.")
+        continue
+
+    # Create a directory for each class (pose)
+    class_dir = os.path.join(IMG_DIR, str(i))
+    if not os.path.exists(class_dir):
+        os.makedirs(class_dir)
+
+    print(f'Collecting data for class {i+1}...')
+
+    frame_counter = 0
+    collected_frames = 0
+
+    # Read the video frame by frame
+    while collected_frames < NUM_OF_FRAMES:
+        ret, frame = cap.read()
+
+        # If the video ends or there's an error reading, break the loop
+        if not ret:
+            print(f"End of video or error occurred for class {i+1}.")
+            break
+
+        # Save every nth frame (adjust this value to capture at different rates)
+        if frame_counter % 5 == 0:  # Capture every 5th frame
+            img_path = os.path.join(class_dir, f'{collected_frames}.jpg')
+            cv2.imwrite(img_path, frame)
+            collected_frames += 1
+            print(f'Collected frame {collected_frames} for class {i+1}')
+
+        frame_counter += 1
+
+    # Release the video capture object after processing each video
+    cap.release()
+    print(f'Finished collecting data for class {i+1}.')
+
+# Destroy any OpenCV windows
+cv2.destroyAllWindows()
+
+print(f'Collected image data for {NUM_OF_CLASSES} classes from the videos.')
